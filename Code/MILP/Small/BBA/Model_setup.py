@@ -167,6 +167,10 @@ def setup_model(data):
                         name=f"Constraint_2_{j}")
         
         
+    
+               
+   
+
              
     # Define constraint (3)
     for i in I:
@@ -185,7 +189,8 @@ def setup_model(data):
                 #print(f"Added UpperBound_Constraint_3u_{i}_{b}_{r}: quicksum(X[{i}][j][{b}][{r}] for j in J) <= {M} * Y[{i}][{b}][{r}]")
 
 
-                 
+
+                        
                         
      # Define constraint (4)                   
     for i in I:
@@ -193,6 +198,8 @@ def setup_model(data):
             cons4 = quicksum(Y[i][b][r] for r in R) <= 1
             model.addConstr(cons4, name=f"Constraint_4_{i}_{b}")
                                     
+                                                               
+         
                 
     # Define constraint (5)       
     for i in I:
@@ -249,17 +256,7 @@ def setup_model(data):
                            
 
 
-
-              
-     # for TPA only           
-    # # Define constraint (10)  
-    # for i in I:
-    #     for b in B_i[i]:
-    #         cons10 = quicksum(v_j_part[j] * X[i][b][j][r] for j in J for r in R) <= packing_density * v_i_ma[i]
-    #         model.addConstr(cons10, name=f"Constraint_10_{i}_{b}")
-            
-            
-            
+     
             
             
                 
@@ -283,15 +280,7 @@ def setup_model(data):
        
         
           
-
-             
-                
-    # # Define constraint (13)
-    # for i in I:
-    #     for b in B_i[i]:
-    #         cons26 =  H[i][b] <= H_i[i] + bigM * (1 - quicksum(Y[i][b][r] for r in R))
-    #         model.addConstr(cons26, name=f"Constraint_26_{i}_{b}")
-            
+     
             
     # Define constraint (13)
     for i in I:
@@ -308,7 +297,8 @@ def setup_model(data):
     for i in I:
         for b in B_i[i]:
             model.addConstr(
-                E[i][b] == quicksum(v_j_BB[j] * X[i][b][j][r] for j in J for r in R) / (packing_density * v_i_ma[i]),
+                E[i][b] == quicksum(v_j_part[j] * X[i][b][j][r] for j in J for r in R) / (packing_density * v_i_ma[i]),
+                # E[i][b] == quicksum(v_j_BB[j] * X[i][b][j][r] for j in J for r in R) / (packing_density * v_i_ma[i]),
                 name=f"Constraint_14_{i}_{b}")
             
     model.update()
@@ -320,11 +310,18 @@ def setup_model(data):
     for i in I:
         for b in B_i[i]:
             for r in R:
-                cons15 = P[i][b] >= (tau_ir[i][r] * (H[i][b] / LT_i[i])) + pi_ir[i][r] * quicksum(X[i][b][j][r] * v_j_BB[j] for j in J) - \
+                cons15 = P[i][b] >= (tau_ir[i][r] * (H[i][b] / LT_i[i])) + pi_ir[i][r] * quicksum(X[i][b][j][r] * v_j_part[j] for j in J) - \
                 bigM * (1 - Y[i][b][r])
                 model.addConstr(cons15, name=f"Constraint_15_{i}_{b}_{r}")
                 
-                
+                # cons21_b = P[i][b] <= (tau_ir[i][r] * (H[i][b] / LT_i[i])) + pi_ir[i][r] * quicksum(X[i][b][j][r] * v_j_part[j] for j in J)
+                # model.addConstr(cons21_b, name=f"Constraint_21_b_{i}_{b}_{r}")
+
+  
+
+
+ 
+
 
 
 
@@ -335,7 +332,7 @@ def setup_model(data):
         model.addConstr(cons16, name=f"Constraint_16_{i}_{1}")
     
     
-           
+        
             
     # Define constraint (17)
     for i in I:
@@ -390,19 +387,11 @@ def setup_model(data):
         
         
         
-    # # for TPA only
-    # # Constraint (21)
-    # for i in I:
-    #     for b in B_i[i]:
-    #         cons21 = quicksum(A_j_part[j] * X[i][b][j][r] for j in J for r in R) <= (L_i[i] * W_i[i])
-    #         model.addConstr(cons21 , name=f"cons21_{i}_{b}")
-            
-        
-        
         
     ################################################### Objective Function ####################################
 
     # Define the objective function components
+    
     term1 = quicksum(c_j_prod[j] * C_job[j] for j in J)
     term2 = quicksum(c_j_late[j] * T[j] for j in J)
     term3 = quicksum((c_j_rej * (1- quicksum(X[i][b][j][r] for i in I for r in R for b in B_i[i])))for j in J)

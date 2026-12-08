@@ -16,6 +16,7 @@ from gurobipy import GRB
 
 
 def export_results(data, variables, model, filename="results.xlsx"):
+    # Create a Pandas Excel writer using openpyxl as the engine
     with pd.ExcelWriter(filename, engine='openpyxl') as writer:
         # Export each parameter to a separate sheet
         
@@ -23,6 +24,9 @@ def export_results(data, variables, model, filename="results.xlsx"):
 
         # Export objective function value
         pd.DataFrame([{'Objective Value': round(model.ObjVal, 5)}]).to_excel(writer, sheet_name='Objective', index=False)
+
+        # Export optimization time
+        pd.DataFrame([{'Optimization Time (s)': round(model.Runtime, 10)}]).to_excel(writer, sheet_name='Optimization_Time', index=False)
 
         # Export optimality gap
         pd.DataFrame([{'MIP Gap (%)': round(model.MIPGap * 100, 5)}]).to_excel(writer, sheet_name='Optimality_Gap', index=False)
@@ -43,6 +47,7 @@ def export_results(data, variables, model, filename="results.xlsx"):
         pd.DataFrame([data['m']], columns=['m']).to_excel(writer, sheet_name='m', index=False)
         pd.DataFrame([data['w']], columns=['w']).to_excel(writer, sheet_name='w', index=False)
         
+       
         
         # Export the m_jr 
         m_jr_df = pd.DataFrame(data['m_jr']).T  # Transpose to match the expected format
@@ -56,6 +61,8 @@ def export_results(data, variables, model, filename="results.xlsx"):
         pd.DataFrame(data['s_j_prime'].items(), columns=['j', 's_j_prime']).to_excel(writer, sheet_name='s_j_prime', index=False)
         pd.DataFrame(data['rho_r'].items(), columns=['r', 'rho_r']).to_excel(writer, sheet_name='rho_r', index=False)
         pd.DataFrame(data['H_j_part'].items(), columns=['j', 'H_j_part']).to_excel(writer, sheet_name='H_j_part', index=False)
+        pd.DataFrame(data['L_j_part'].items(), columns=['j', 'L_j_part']).to_excel(writer, sheet_name='L_j_part', index=False)
+        pd.DataFrame(data['W_j_part'].items(), columns=['j', 'W_j_part']).to_excel(writer, sheet_name='W_j_part', index=False)
         pd.DataFrame(data['A_j_part'].items(), columns=['j', 'A_j_part']).to_excel(writer, sheet_name='A_j_part', index=False)
         pd.DataFrame(data['phi_j'].items(), columns=['j', 'phi_j']).to_excel(writer, sheet_name='phi_j', index=False)
 
@@ -111,6 +118,10 @@ def export_results(data, variables, model, filename="results.xlsx"):
         
         # Export LT_i (Layer thickness)
         pd.DataFrame(data['LT_i'].items(), columns=['i', 'LT_i']).to_excel(writer, sheet_name='LT_i', index=False)
+        
+        # # Export W_ir (Weight capacity of machine i for any batch with raw material r)
+        # W_ir_df = pd.DataFrame(data['W_ir']).T  # Transpose for better formatting
+        # W_ir_df.to_excel(writer, sheet_name='W_ir', index=True)
         
         # Export c_j_prod (Production costs for each unit of time)
         pd.DataFrame(data['c_j_prod'].items(), columns=['j', 'c_j_prod']).to_excel(writer, sheet_name='c_j_prod', index=False)
@@ -186,6 +197,8 @@ def export_results(data, variables, model, filename="results.xlsx"):
         
 
     print(f"Results successfully exported to {filename}")
+
+
 
 
 

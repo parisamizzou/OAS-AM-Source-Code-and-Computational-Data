@@ -16,8 +16,8 @@ import random
 
 
 
-#seeds = random.sample(range(1, 1000), 10)
-seeds = [456]
+seeds = random.sample(range(1, 1000), 10)
+#seeds = [287,	503,	579,	118,	685,	759,	782,	818,	872,	982]
 
 for seed in seeds:
     data = generate_data(seed)

@@ -9,6 +9,7 @@ Created on Mon Sep 30 15:53:59 2024
 
 
 
+
 # Calculate the objective function for BVC
 def calculate_objective(solution, data):
     J = data['J']
@@ -19,6 +20,7 @@ def calculate_objective(solution, data):
     job_material = data['job_material']
     s_j_prime = data['s_j_prime']
     v_j_BB = data['v_j_BB']
+    v_j_part = data['v_j_part']
     H_j_part = data['H_j_part']
     L_i = data['L_i']
     W_i = data['W_i']
@@ -109,6 +111,7 @@ def calculate_objective(solution, data):
             max_r_j = max(r_j[job] for job in assigned_jobs)  # Find the maximum release time of jobs
             batch_weight[machine][batch - 1] = sum(s_j_prime[job] for job in assigned_jobs)
             batch_volume[machine][batch - 1] = sum(v_j_BB[job] for job in assigned_jobs)
+            batch_part_volume = sum(v_j_part[job] for job in assigned_jobs)                  # printing time + utilization
             
             
             # BVC: Minimum height satisfying both height lower bounds
@@ -126,8 +129,10 @@ def calculate_objective(solution, data):
                 * batch_height[machine][batch - 1]
                 / LT_i[machine]
                 + pi_ir[machine][raw_material]
-                * batch_volume[machine][batch - 1]
+                * batch_part_volume
             )
+                        
+          
 
             batch_processing_time[machine][batch - 1] = processing_time
             
@@ -162,7 +167,8 @@ def calculate_objective(solution, data):
                 total_lateness_cost += (c_j_late[job] * job_tardiness[job])
 
             # Unused-capacity fraction for an active batch: 1 - E_ib
-            utilization = (batch_volume[machine][batch - 1]/ (packing_density * v_i_ma[machine]))
+            # utilization = (batch_volume[machine][batch - 1]/ (packing_density * v_i_ma[machine]))
+            utilization = batch_part_volume / (packing_density * v_i_ma[machine])
             batch_unused_capacity[machine][batch - 1] = (1 - utilization)
             total_unused_capacity_cost += (c_emp * batch_unused_capacity[machine][batch - 1]) 
     Total_cost = (

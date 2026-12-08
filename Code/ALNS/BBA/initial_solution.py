@@ -157,4 +157,4 @@ def initial_solution(data, seed):
     return solution
 
 
-  
+    

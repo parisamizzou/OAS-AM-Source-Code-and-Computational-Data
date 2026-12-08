@@ -146,6 +146,9 @@ def export_ALNS_results(
         # Seed.
         pd.DataFrame([{"Seed": seed}]).to_excel(writer, sheet_name="Seed", index=False)
 
+        # Runtime.
+        pd.DataFrame([{"Running Time (s)": running_time}]).to_excel(writer, sheet_name="Running_Time", index=False)
+
         # Initial solution.
         initial_solution_df = pd.DataFrame.from_dict(
             initial_solution,
@@ -488,6 +491,18 @@ def export_ALNS_results(
             buffer.close()
 
     print(f"ALNS results successfully exported to {filename}")
+        
+    
+    
+    
+    
+    
+   
+   
+
+
+
+        
         
     
     

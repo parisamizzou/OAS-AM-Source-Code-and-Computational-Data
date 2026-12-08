@@ -61,12 +61,10 @@ def repair_operators():
             if not active_batches:
                 continue
     
-            #print('active_batches', active_batches)
     
             k = len(active_batches)
             expected_batches = list(range(1, k + 1))
-            #print('k', k)
-            #print('expected_batches', expected_batches)
+           
     
             # If already consecutive, do nothing
             if active_batches == expected_batches:

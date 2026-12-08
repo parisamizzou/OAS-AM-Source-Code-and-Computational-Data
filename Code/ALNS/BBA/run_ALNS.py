@@ -13,15 +13,15 @@ from export_ALNS_results import export_ALNS_results
 
 if __name__ == "__main__":
 
-    FILE_NAME = "BBA40.xlsx"
+    FILE_NAME = "BBA764.xlsx"
     
     data = generate_data(FILE_NAME)
     
   
-    seeds = [10]
+    seeds = [200]
     
     
-    time_limits = [100]
+    time_limits = [200]
     
     
     
@@ -92,7 +92,6 @@ if __name__ == "__main__":
 
     
         
-      
         
                 
                 

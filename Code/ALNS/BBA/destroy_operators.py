@@ -45,7 +45,7 @@ def destroy_operators():
         ]
 
         n_acc = len(accepted_jobs)
-        #print('n_acc', n_acc)
+       
 
         if n_acc == 0:
             info = {
@@ -72,8 +72,7 @@ def destroy_operators():
             return new_solution, info
 
         removed_jobs = rng.sample(accepted_jobs, n_remove)
-        # print('n_remove', n_remove)
-        # print('removed_jobs', removed_jobs)
+       
         
         
         # ------------------------------------------------------------
@@ -87,7 +86,7 @@ def destroy_operators():
                 "machine": new_solution[job][1]
             }
 
-            #print('old_assignments', old_assignments)
+          
             # Remove job from solution
             new_solution[job] = [None, None]
 
@@ -161,8 +160,7 @@ def destroy_operators():
                 accepted_jobs.append(job)
                 prod_assign[job] = (machine, batch)
                 
-        # print('accepted_jobs', accepted_jobs)
-        # print('prod_assign', prod_assign)
+       
         
         n_acc = len(accepted_jobs)
         n_remove = min(math.ceil(q * n_acc), n_acc)
@@ -177,26 +175,26 @@ def destroy_operators():
                 "rep_3_info": None,
             }
     
- 
+
     
         # ------------------------------------------------------------
         # Pick random seed job
         # ------------------------------------------------------------
         seed_job = rng.choice(accepted_jobs)
-        # print('seed_job', seed_job)
 
         # seed attributes
         seed_material = job_material[seed_job]
         seed_due = float(d_j[seed_job])
         seed_ready = float(r_j[seed_job])
         seed_machine, seed_batch = prod_assign[seed_job]
-        
+       
+    
         # ------------------------------------------------------------
         # Normalize due-date similarity
         # ------------------------------------------------------------
         due_vals = [float(d_j[job]) for job in accepted_jobs]
         due_range = max(due_vals) - min(due_vals)
-        
+       
     
         if due_range <= eps:
             due_range = 1.0
@@ -206,8 +204,7 @@ def destroy_operators():
         # ------------------------------------------------------------
         ready_vals = [float(r_j[job]) for job in accepted_jobs]
         ready_range = max(ready_vals) - min(ready_vals)
-        # print('ready_vals', ready_vals)
-        # print('ready_range', ready_range)
+       
     
         if ready_range <= eps:
             ready_range = 1.0
@@ -225,7 +222,7 @@ def destroy_operators():
         relatedness_score = {}
     
         for job in accepted_jobs:
-            # print('job', job)
+           
     
             if job == seed_job:
                 relatedness_score[job] = float("inf")
@@ -235,7 +232,7 @@ def destroy_operators():
             job_due = float(d_j[job])
             job_ready = float(r_j[job])
             job_machine, job_batch = prod_assign[job]
-            
+          
     
             same_material = 1.0 if job_mat == seed_material else 0.0
             same_machine = 1.0 if job_machine == seed_machine else 0.0
@@ -243,7 +240,7 @@ def destroy_operators():
     
             due_similarity = max(0.0, 1.0 - abs(job_due - seed_due) / due_range)
             ready_similarity = max(0.0, 1.0 - abs(job_ready - seed_ready) / ready_range)
-       
+          
     
             score = (
                 w_material * same_material
@@ -254,7 +251,7 @@ def destroy_operators():
             )
     
             relatedness_score[job] = score
-            
+   
     
         # ------------------------------------------------------------
         # Select top related jobs
@@ -264,10 +261,8 @@ def destroy_operators():
         rng.shuffle(candidate_jobs)
     
         candidate_jobs.sort(key=lambda job: relatedness_score[job], reverse=True)
-        # print('candidate_jobs', candidate_jobs)
     
         removed_jobs = candidate_jobs[:n_remove]
-        # print('removed_jobs', removed_jobs)
     
         # ------------------------------------------------------------
         # Store old assignments and remove selected jobs
@@ -300,11 +295,6 @@ def destroy_operators():
         }
     
         return new_solution, info
-    
-    
-    
-    
-    
     
     
     
@@ -357,15 +347,13 @@ def destroy_operators():
                 "rep_3_info": None,
             }
         
-       
-
+        
         
 
         # ------------------------------------------------------------
         # Pick random seed job
         # ------------------------------------------------------------
         seed_job = rng.choice(accepted_jobs)
-        # print('seed_job', seed_job)
 
         # ------------------------------------------------------------
         # Rank accepted jobs by a priori relatedness to seed
@@ -382,7 +370,7 @@ def destroy_operators():
 
         candidate_jobs.sort(key=score_for, reverse=True)
         removed_jobs = candidate_jobs[:n_remove]
-      
+       
 
         # ------------------------------------------------------------
         # Store old assignments and remove selected jobs
@@ -460,7 +448,6 @@ def destroy_operators():
             and new_solution[job][1] is not None
         ]
 
-        #print('accepted_jobs', accepted_jobs)
 
         if not accepted_jobs:
             return new_solution, {
@@ -475,7 +462,6 @@ def destroy_operators():
         # Base cost
         # ------------------------------------------------------------
         base_cost = float(calculate_objective(new_solution, data)[0])
-        #print('base_cost', base_cost)
 
         # ------------------------------------------------------------
         # Marginal cost change for each accepted job
@@ -483,7 +469,6 @@ def destroy_operators():
         job_cost_change = {}
 
         for job in accepted_jobs:
-            #print('job', job)
             s_wo = copy.deepcopy(new_solution)
 
             # Remove job
@@ -496,11 +481,9 @@ def destroy_operators():
             s_wo, _  = repairs["rep_3"](s_wo, data)
 
             cost_without_job = float(calculate_objective(s_wo, data)[0])
-            #print('cost_without_job', cost_without_job)
 
             # Lower value means this job is a better candidate for removal
             job_cost_change[job] = cost_without_job - base_cost
-            #print('job_cost_change', job_cost_change)
 
         # ------------------------------------------------------------
         # Select q% jobs with lowest marginal contribution
@@ -519,7 +502,7 @@ def destroy_operators():
             }
 
 
-       
+     
 
         # Random tie-breaking before sorting
         candidate_jobs = accepted_jobs.copy()
@@ -528,8 +511,7 @@ def destroy_operators():
         candidate_jobs.sort(key=lambda job: job_cost_change[job])
 
         removed_jobs = candidate_jobs[:n_remove]
-        # print('candidate_jobs', candidate_jobs)
-        # print('removed_jobs', removed_jobs)
+      
 
         # ------------------------------------------------------------
         # Store old assignments and remove selected jobs
@@ -606,7 +588,6 @@ def destroy_operators():
             if has_assigned_job:
                 candidate_machines.append(machine)
 
-        # print('candidate_machines', candidate_machines)
 
         if not candidate_machines:
             info = {
@@ -623,7 +604,6 @@ def destroy_operators():
         # Pick one machine randomly
         # ------------------------------------------------------------
         selected_machine = rng.choice(candidate_machines)
-        # print('selected_machine', selected_machine)
 
         # ------------------------------------------------------------
         # Find active batches on selected machine
@@ -635,7 +615,6 @@ def destroy_operators():
             and new_solution[job][0] is not None
         ))
 
-        # print('active_batches', active_batches)
 
         if not active_batches:
             info = {
@@ -652,7 +631,6 @@ def destroy_operators():
         # Pick one batch randomly
         # ------------------------------------------------------------
         selected_batch = rng.choice(active_batches)
-        # print('selected_batch', selected_batch)
 
         # ------------------------------------------------------------
         # Find all jobs in selected machine-batch pair
@@ -662,7 +640,6 @@ def destroy_operators():
             if new_solution[job][1] == selected_machine
             and new_solution[job][0] == selected_batch
         ]
-        # print('removed_jobs', removed_jobs)
 
         # ------------------------------------------------------------
         # Store old assignments and remove jobs
@@ -740,12 +717,10 @@ def destroy_operators():
                 and new_solution[job][0] is not None
             ))
 
-            # print('active_batches', active_batches)
 
             for batch in active_batches:
                 used_batches.append((machine, batch))
 
-        # print('used_batches', used_batches)
 
         if not used_batches:
             info = {
@@ -762,7 +737,6 @@ def destroy_operators():
         # Calculate objective and get job tardiness
         # ------------------------------------------------------------
         obj = calculate_objective(new_solution, data)
-        # print('obj', obj)
 
         # In your calculate_objective return tuple:
         # obj[12] = job_tardiness
@@ -776,7 +750,6 @@ def destroy_operators():
         batch_to_jobs = {}
 
         for machine, batch in used_batches:
-            # print('machine, batch', machine, batch)
 
             jobs_in_batch = [
                 job for job in J
@@ -785,14 +758,12 @@ def destroy_operators():
             ]
 
             batch_to_jobs[(machine, batch)] = jobs_in_batch
-            # print('batch_to_jobs', batch_to_jobs)
 
             score = sum(
                 float(c_j_late[job]) * float(job_tardiness.get(job, 0))
                 for job in jobs_in_batch)
 
             batch_tardiness_score[(machine, batch)] = score
-            # print('batch_tardiness_score', batch_tardiness_score)
 
         # ------------------------------------------------------------
         # Select batch with highest tardiness score
@@ -805,13 +776,11 @@ def destroy_operators():
             key=lambda machine_batch: batch_tardiness_score[machine_batch],
             reverse=True)
 
-        # print('used_batches', used_batches)
 
         selected_machine, selected_batch = used_batches[0]
 
         removed_jobs = batch_to_jobs[(selected_machine, selected_batch)]
-        # print('selected_machine, selected_batch', selected_machine, selected_batch)
-        # print('removed_jobs', removed_jobs)
+       
 
         # ------------------------------------------------------------
         # Store old assignments and remove selected jobs
@@ -848,6 +817,8 @@ def destroy_operators():
     
     
     
+    
+        
     
     # ------------------------------------------------------------
     # Destroy 7: Remove q% of jobs with highest individual tardiness cost
@@ -1133,9 +1104,7 @@ def destroy_operators():
         return new_solution, info
     
     
-    
-    
-            
+   
             
     
     destroy_ops = {

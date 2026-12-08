@@ -8,6 +8,7 @@ Created on Sun Oct  6 14:09:07 2024
 
 
 
+
 from io import BytesIO
 
 import pandas as pd
@@ -68,6 +69,7 @@ def export_SA_results(
 
         # Seed and runtime
         pd.DataFrame([{"Seed": seed}]).to_excel(writer, sheet_name="Seed", index=False)
+        pd.DataFrame([{"Running Time (s)": running_time}]).to_excel(writer, sheet_name="Running_Time", index=False)
 
         # Initial solution and objective
         initial_solution_df = pd.DataFrame.from_dict(initial_solution, orient="index", columns=["Batch", "Machine"])
@@ -315,6 +317,7 @@ def export_SA_results(
 
     print(f"Simulated Annealing results successfully exported to {filename}")
 
+    
     
     
     

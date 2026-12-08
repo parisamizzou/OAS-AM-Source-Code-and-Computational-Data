@@ -21,7 +21,7 @@ from feasibility import feasibility_2
 from feasibility import feasibility_7
 
 def generate_neighbor(current_solution, current_objective, iteration, data, operator_probs):
-
+   
  
     J = data['J']
     I = data['I']
@@ -1637,8 +1637,6 @@ def generate_neighbor(current_solution, current_objective, iteration, data, oper
     
     
     
-    
-    
     # Operator 9: Split one batch into two nonempty batches and redistribute them
     def op_9(current_solution):
         J = data['J']
@@ -2277,3 +2275,12 @@ def generate_neighbor(current_solution, current_objective, iteration, data, oper
         
         
         
+        
+                
+    
+        
+    
+    
+    
+    
+
